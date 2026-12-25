@@ -1,0 +1,28 @@
+services:
+  voice-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PYTHON_VERSION: 3.11.6
+    container_name: acmeqa_assistant
+    ports:
+      - "8040:8040"   # external:internal (works only if FastAPI runs on 8040 inside container)
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+      - FASTAPI_PORT=8040
+      - LIVEKIT_URL=${LIVEKIT_URL}
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+    user: "10001"
+    networks:
+      - acmeqa_backend_network
+
+networks:
+  acmeqa_backend_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 203.0.113.10/16
+          gateway: 203.0.113.10
